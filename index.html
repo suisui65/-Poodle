@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Poodle 管理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">P</span><div><b>POODLE</b><small>管理コンソール</small></div></div><span class="status">デモ表示</span></header>
+<main>
+<section class="welcome"><p class="eyebrow">CONTROL CENTER</p><h1>管理ダッシュボード</h1><p>回数券・貸付・返済の状況をまとめて管理。</p></section>
+<section class="stats">
+<article><span>利用者</span><strong>—</strong><small>DB接続後に表示</small></article>
+<article><span>未処理の申請</span><strong>—</strong><small>承認待ち</small></article>
+<article><span>有効な契約</span><strong>—</strong><small>貸付管理</small></article>
+</section>
+<nav class="tabs" aria-label="管理メニュー">
+<button class="active" data-view="overview">概要</button><button data-view="tickets">回数券</button><button data-view="loans">貸付・返済</button><button data-view="users">利用者</button><button data-view="settings">設定</button>
+</nav>
+<section id="panel" class="panel">
+<div class="panel-head"><div><p class="eyebrow">OVERVIEW</p><h2>運用状況</h2></div><span class="pill">接続待ち</span></div>
+<p class="notice">これは画面レイアウト確認用の初期版です。まだSupabaseには接続していません。実データや承認操作が行われることはありません。</p>
+<div class="quick"><div><b>回数券申請</b><span>購入・利用の申請を確認</span></div><div><b>貸付・返済</b><span>契約と返済申請を管理</span></div><div><b>利用者管理</b><span>利用停止・履歴を確認</span></div></div>
+</section>
+<footer>POODLE · Secure management workspace</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
