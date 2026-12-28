@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Poodle 管理コンソール</title>
+<style>
+:root{color-scheme:dark;--line:#293b55;--muted:#9aabc2;--text:#f4f7fb;--accent:#8ab4ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14233a,#09111e 65%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{min-height:68px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1220e8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;border-radius:12px;background:#dceaff;color:#172943;display:grid;place-items:center;font-weight:900;font-size:22px}.brand small{display:block;color:var(--muted);font-size:11px}
+.tag{font-size:11px;border:1px solid #48617f;border-radius:30px;padding:6px 10px;color:#c4d8f2}
+main{max-width:900px;margin:auto;padding:22px 15px 55px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:800;margin:0 0 7px}
+h1{font-size:25px;margin:0 0 7px}h2{font-size:19px;margin:0}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card,.panel,.authbox{background:linear-gradient(145deg,#172842,#111c2e);border:1px solid var(--line);border-radius:15px;padding:15px}
+.stats span,.stats small{display:block;color:var(--muted);font-size:12px}.stats strong{display:block;font-size:26px;margin:7px 0}
+nav{display:flex;gap:7px;overflow:auto;padding:19px 0 13px}nav button{white-space:nowrap;border:1px solid var(--line);border-radius:10px;background:#101b2c;color:#c2d0e2;padding:11px 14px;font-weight:700}nav button.active{background:#dceaff;color:#152943;border-color:#dceaff}
+.panel{min-height:245px}.paneltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.notice{background:#1a2d46;border:1px solid #3b587a;border-radius:12px;padding:13px;color:#d8e7f8;font-size:13px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.tile{background:#101b2c;border:1px solid var(--line);border-radius:12px;padding:13px}.tile b{display:block;font-size:14px}.tile span{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+.authbox{margin:0 0 18px}.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}label{display:block;color:#cbd8e8;font-size:12px}input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #405571;border-radius:10px;background:#0d1727;color:#fff;font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button.action{border:1px solid #55749a;border-radius:10px;padding:11px 15px;background:#dceaff;color:#152943;font-weight:800}button.secondary{background:#17263b;color:#dceaff}
+.status{font-size:12px;line-height:1.6;color:#c5d5e8;margin-top:10px;overflow-wrap:anywhere}.status.error{color:#ffb4b4}.status.good{color:#a9e6c1}
+footer{text-align:center;color:#70839d;font-size:11px;padding:24px}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}.grid,.authgrid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo">P</span><div><b>POODLE</b><small>管理コンソール</small></div></div><span class="tag" id="connectionTag">Supabase 未接続</span></header>
+<main>
+<p class="eyebrow">CONTROL CENTER</p><h1>管理ダッシュボード</h1><p class="sub">回数券・貸付・返済・利用者をまとめて管理</p>
+<section class="authbox" aria-labelledby="authTitle">
+ <p class="eyebrow">SECURE CONNECTION</p><h2 id="authTitle">Supabaseログイン</h2>
+ <p class="status" id="authState">Supabaseクライアントを初期化しています。</p>
+ <div class="authgrid">
+  <label>メールアドレス<input id="email" type="email" autocomplete="username" placeholder="登録済みメールアドレス"></label>
+  <label>パスワード<input id="password" type="password" autocomplete="current-password" placeholder="パスワード"></label>
+ </div>
+ <div class="actions"><button class="action" id="loginBtn">ログインして接続確認</button><button class="action secondary" id="logoutBtn" hidden>ログアウト</button></div>
+ <p class="status" id="dbState">DB確認はログイン後に実行します。</p>
+</section>
+<section class="stats">
+<div class="card"><span>利用者</span><strong>—</strong><small>権限・DB確認後に実装</small></div>
+<div class="card"><span>未処理申請</span><strong>—</strong><small>承認API接続後に表示</small></div>
+<div class="card"><span>有効な契約</span><strong>—</strong><small>貸付API接続後に表示</small></div>
+</section>
+<nav aria-label="管理メニュー">
+<button class="active" data-tab="home">概要</button><button data-tab="tickets">回数券</button><button data-tab="loans">貸付・返済</button><button data-tab="users">利用者</button><button data-tab="settings">設定</button>
+</nav>
+<section class="panel" id="panel" aria-live="polite"></section>
+<footer>POODLE · Secure management workspace</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+"use strict";
+const SUPABASE_URL = "https://wtyfoxcurtgpvhfqvkdm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uby5lAnfkdKPPQeL0d8TOQ_zs9msMqw";
+const $ = id => document.getElementById(id);
+const authState = $("authState"), dbState = $("dbState"), tag = $("connectionTag");
+const setStatus = (el, message, kind="") => { el.textContent=message; el.className="status "+kind; };
+let client = null;
+if (window.supabase && window.supabase.createClient) {
+  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  setStatus(authState,"Supabaseクライアントの初期化に成功しました。ログインして接続を確認できます。","good");
+} else {
+  setStatus(authState,"Supabase SDKを読み込めません。通信環境を確認して再読み込みしてください。","error");
+}
+async function checkSession(session) {
+  if (!session) {
+    tag.textContent="未ログイン";
+    $("logoutBtn").hidden=true;
+    setStatus(authState,"Supabaseには接続設定済みです。管理者アカウントでログインしてください。");
+    setStatus(dbState,"ログイン後にデータベースへの読み取り権限を確認します。");
+    return;
+  }
+  tag.textContent="認証済み";
+  $("logoutBtn").hidden=false;
+  setStatus(authState,"ログイン成功: "+session.user.email,"good");
+  setStatus(dbState,"ticket_types テーブルの読み取り権限を確認しています。");
+  const {count,error}=await client.from("ticket_types").select("*",{count:"exact",head:true});
+  if(error) {
+    setStatus(dbState,"認証は成功しましたが、ticket_types の確認に失敗しました: "+error.message+"（RLS・テーブル権限・列名を確認する必要があります）","error");
+  } else {
+    setStatus(dbState,"DB接続成功。ticket_types の読み取り権限を確認しました。件数: "+count,"good");
+  }
+}
+$("loginBtn").addEventListener("click",async()=>{
+  if(!client){setStatus(authState,"Supabase SDKが利用できません。","error");return;}
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){setStatus(authState,"メールアドレスとパスワードを入力してください。","error");return;}
+  $("loginBtn").disabled=true;
+  setStatus(authState,"ログインしています…");
+  try{
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    await checkSession(data.session);
+  }catch(e){setStatus(authState,"ログイン失敗: "+(e.message||"不明なエラー"),"error");}
+  finally{$("loginBtn").disabled=false;}
+});
+$("logoutBtn").addEventListener("click",async()=>{
+  if(!client)return;
+  const {error}=await client.auth.signOut();
+  if(error){setStatus(authState,"ログアウト失敗: "+error.message,"error");return;}
+  await checkSession(null);
+});
+if(client){
+  client.auth.getSession().then(({data,error})=>{
+    if(error){setStatus(authState,"セッション確認失敗: "+error.message,"error");return;}
+    checkSession(data.session);
+  });
+  client.auth.onAuthStateChange((_event,session)=>{if(!session)checkSession(null);});
+}
+const content={
+home:{en:"OVERVIEW",title:"運用状況",note:"Supabaseの認証・DB接続確認を行う初期版です。管理者権限の照合と安全なサーバーAPIを接続するまでは、実データの表示・変更・承認は行いません。",items:[["回数券申請","購入・利用申請を確認し、現金受領後に発行"],["貸付・返済","契約、返済申請、元金・利息・遅延金を管理"],["利用者管理","LINE利用者、利用停止、履歴を管理"]]},
+tickets:{en:"TICKETS",title:"回数券管理",note:"予定価格：通常券 120円／1枚、11枚セット 1,200円／11枚。支払いは現金受領後に管理者が発行します。実際の操作APIは権限確認後に接続します。",items:[["購入申請","申請を受け付け、管理者が入金確認"],["利用申請","利用者の申請後、管理者が消費を承認"],["残数・履歴","残り枚数、有効期限、利用履歴を確認"]]},
+loans:{en:"LOANS",title:"貸付・返済管理",note:"契約単位で元金・利息・遅延損害金を分けて管理する設計です。既存の貸付テーブル・RPC仕様を確認してから接続します。",items:[["貸付申請","希望額・返済期日を受け付ける"],["契約管理","契約日、期日、元金残高、利息残高"],["返済管理","一部返済・完済申請を管理者が承認"]]},
+users:{en:"USERS",title:"利用者管理",note:"users.id と Supabase Auth のユーザーIDの対応関係を確認するまでは、管理者判定を推測しません。サーバー側の権限検証後に一覧を接続します。",items:[["利用者一覧","LINE表示名と登録状況"],["利用停止","対象者の利用状態を管理"],["利用履歴","回数券・貸付・返済の履歴"]]},
+settings:{en:"SETTINGS",title:"システム設定",note:"LINEトークンやSupabase Secret Keyはブラウザに保存しません。通知設定・監査ログは既存Edge Functionを確認してから接続します。",items:[["通知文面","申請受付・承認・却下メッセージ"],["運用設定","回数券の期限や表示設定"],["安全管理","監査ログと管理者権限"]]}
+};
+const panel=$("panel");
+function show(key){
+ const v=content[key]||content.home;
+ document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===key;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ panel.innerHTML='<div class="paneltop"><div><p class="eyebrow">'+v.en+'</p><h2>'+v.title+'</h2></div><span class="tag">API接続待ち</span></div><div class="notice">'+v.note+'</div><div class="grid">'+v.items.map(x=>'<div class="tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>';
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));
+show("home");
+})();
+</script>
+</body>
+</html>
